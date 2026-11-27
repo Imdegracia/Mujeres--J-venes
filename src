@@ -1,0 +1,648 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1, h2, h3 { @apply font-display; }
+  :focus-visible {
+    outline: 2px solid #C9A227;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2.5 text-ink placeholder:text-ink/40 focus:border-pine-500 focus:outline-none focus:ring-2 focus:ring-pine-500/30;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-md bg-pine-700 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-pine-800 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}
+
+import { Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './routes/ProtectedRoute'
+import AppLayout from './components/layout/AppLayout'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import Placeholder from './pages/Placeholder'
+import NotFound from './pages/NotFound'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="miembros" element={<Placeholder title="Miembros" />} />
+          <Route path="actividades" element={<Placeholder title="Actividades" />} />
+          <Route path="reportes" element={<Placeholder title="Reportes" />} />
+          <Route path="configuracion" element={<Placeholder title="Configuración" />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
+
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
+  </React.StrictMode>
+)
+
+export default function Spinner({ label = 'Cargando' }) {
+  return (
+    <div role="status" className="flex items-center gap-3 text-pine-700">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-pine-200 border-t-pine-700" />
+      <span className="text-sm">{label}…</span>
+    </div>
+  )
+}
+
+const PATHS = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  users: 'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.87M16 4.13a3.5 3.5 0 010 6.74',
+  calendar: 'M4 7h16v13H4zM4 11h16M8 3v4M16 3v4',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  settings: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4',
+  logout: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  close: 'M6 6l12 12M18 6L6 18',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+  eyeOff: 'M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.6A17 17 0 002 12s4 7 10 7a9.7 9.7 0 004.4-1M9.9 9.9a3 3 0 004.2 4.2',
+}
+
+export default function Icon({ name, className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}
+
+export default function StatCard({ label, value, hint }) {
+  return (
+    <div className="rounded-lg border border-line bg-white p-5">
+      <p className="text-sm text-ink/60">{label}</p>
+      <p className="mt-2 font-display text-3xl font-bold text-pine-800">{value}</p>
+      {hint && <p className="mt-1 text-sm text-ink/50">{hint}</p>}
+    </div>
+  )
+}
+
+import { useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import Sidebar from './Sidebar'
+import Topbar from './Topbar'
+import { getDisplayName, getRoleLabel } from '../../lib/userInfo'
+
+export default function AppLayout() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { user, profile, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await signOut()
+    navigate('/login', { replace: true })
+  }
+
+  return (
+    <div className="flex h-full">
+      <Sidebar
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onSignOut={handleSignOut}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar
+          onMenu={() => setMenuOpen(true)}
+          displayName={getDisplayName(user, profile)}
+          roleLabel={getRoleLabel(profile)}
+        />
+        <main className="flex-1 overflow-y-auto p-4 sm:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+import Icon from '../ui/Icon'
+
+export default function Topbar({ onMenu, displayName, roleLabel }) {
+  const initial = (displayName || '?').trim().charAt(0).toUpperCase()
+  return (
+    <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-4 sm:px-6">
+      <button
+        type="button"
+        onClick={onMenu}
+        className="rounded p-2 text-pine-700 hover:bg-pine-50 lg:hidden"
+        aria-label="Abrir menú"
+      >
+        <Icon name="menu" className="h-6 w-6" />
+      </button>
+
+      <div className="ml-auto flex items-center gap-3">
+        <div className="hidden text-right sm:block">
+          <p className="text-sm font-semibold leading-tight">{displayName}</p>
+          {roleLabel && <p className="text-xs text-ink/60">{roleLabel}</p>}
+        </div>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pine-700 font-display font-bold text-white">
+          {initial}
+        </span>
+      </div>
+    </header>
+  )
+}
+
+import { NavLink } from 'react-router-dom'
+import { NAV_ITEMS } from '../../config/navigation'
+import { APP_NAME } from '../../config/app'
+import Icon from '../ui/Icon'
+
+export default function Sidebar({ open, onClose, onSignOut }) {
+  return (
+    <>
+      {/* Fondo oscuro en móvil */}
+      {open && (
+        <div
+          className="fixed inset-0 z-30 bg-ink/50 lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-pine-800 text-pine-50 transition-transform lg:static lg:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        aria-label="Menú principal"
+      >
+        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+          <span className="font-display text-lg font-bold leading-tight">{APP_NAME}</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded p-1 text-pine-100 hover:bg-white/10 lg:hidden"
+            aria-label="Cerrar menú"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] transition-colors ${
+                  isActive
+                    ? 'bg-white/10 font-semibold text-white shadow-[inset_3px_0_0_#C9A227]'
+                    : 'text-pine-100 hover:bg-white/5'
+                }`
+              }
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="border-t border-white/10 p-3">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] text-pine-100 hover:bg-white/5"
+          >
+            <Icon name="logout" />
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+    </>
+  )
+}
+
+// Menú lateral. Para agregar un módulo: añade un elemento aquí
+// y una <Route> en src/App.jsx.
+export const NAV_ITEMS = [
+  { to: '/', label: 'Inicio', icon: 'home', end: true },
+  { to: '/miembros', label: 'Miembros', icon: 'users' },
+  { to: '/actividades', label: 'Actividades', icon: 'calendar' },
+  { to: '/reportes', label: 'Reportes', icon: 'chart' },
+  { to: '/configuracion', label: 'Configuración', icon: 'settings' },
+]
+
+// Ajustes centrales. Cambia aquí el nombre del sistema o la tabla de perfiles.
+export const APP_NAME = 'Sistema de Gestión'
+
+// Tabla donde guardas los datos de cada usuaria (nombre, rol...).
+// Si tu tabla se llama distinto, cámbialo aquí. Si no existe, la app
+// sigue funcionando y solo muestra el correo.
+export const PROFILE_TABLE = 'profiles'
+export const PROFILE_ID_COLUMN = 'id'
+
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const isSupabaseConfigured = Boolean(url && anonKey)
+
+export const supabase = isSupabaseConfigured
+  ? createClient(url, anonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null
+
+// Lee nombre y rol de forma tolerante: prueba varios nombres de columna
+// comunes. Ajusta las listas si tu tabla usa otros nombres.
+const NAME_FIELDS = ['nombre_completo', 'full_name', 'nombre', 'name']
+const ROLE_FIELDS = ['rol', 'role', 'cargo']
+
+function firstValue(obj, fields) {
+  if (!obj) return null
+  for (const f of fields) {
+    if (obj[f]) return String(obj[f])
+  }
+  return null
+}
+
+export function getDisplayName(user, profile) {
+  return firstValue(profile, NAME_FIELDS) || user?.email || 'Usuaria'
+}
+
+export function getRoleLabel(profile) {
+  const role = firstValue(profile, ROLE_FIELDS)
+  return role ? role.charAt(0).toUpperCase() + role.slice(1) : null
+}
+
+import { Link } from 'react-router-dom'
+
+export default function NotFound() {
+  return (
+    <div className="mx-auto max-w-md py-20 text-center">
+      <h1 className="font-display text-3xl font-bold text-pine-800">Página no encontrada</h1>
+      <p className="mt-2 text-ink/70">La dirección que buscas no existe.</p>
+      <Link to="/" className="btn-primary mt-6">
+        Volver al inicio
+      </Link>
+    </div>
+  )
+}
+
+export default function Placeholder({ title }) {
+  return (
+    <div className="mx-auto max-w-5xl">
+      <h1 className="font-display text-3xl font-bold text-pine-800">{title}</h1>
+      <div className="mt-8 rounded-lg border border-dashed border-line bg-white p-10 text-center">
+        <p className="font-semibold">Este módulo aún no está disponible.</p>
+        <p className="mt-1 text-sm text-ink/60">Se construirá en la siguiente fase del proyecto.</p>
+      </div>
+    </div>
+  )
+}
+
+import { useAuth } from '../context/AuthContext'
+import StatCard from '../components/ui/StatCard'
+import { getDisplayName, getRoleLabel } from '../lib/userInfo'
+
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 12) return 'Buenos días'
+  if (h < 19) return 'Buenas tardes'
+  return 'Buenas noches'
+}
+
+export default function Dashboard() {
+  const { user, profile } = useAuth()
+  const name = getDisplayName(user, profile)
+  const role = getRoleLabel(profile)
+  const today = new Date().toLocaleDateString('es', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <p className="text-sm capitalize text-ink/60">{today}</p>
+      <h1 className="mt-1 font-display text-3xl font-bold text-pine-800">
+        {greeting()}, {name}
+      </h1>
+      <p className="mt-2 text-ink/70">
+        Este es el resumen de tu espacio de trabajo. Los módulos se irán activando en las
+        siguientes fases.
+      </p>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Miembros" value="—" hint="Se conectará en la Fase 2" />
+        <StatCard label="Actividades" value="—" hint="Se conectará en la Fase 2" />
+        <StatCard label="Reportes" value="—" hint="Se conectará en la Fase 2" />
+      </div>
+
+      <section className="mt-8 rounded-lg border border-line bg-white p-6">
+        <h2 className="font-display text-lg font-bold text-pine-800">Tu sesión</h2>
+        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-ink/60">Correo</dt>
+            <dd className="mt-0.5 break-all font-semibold">{user?.email}</dd>
+          </div>
+          <div>
+            <dt className="text-ink/60">Rol</dt>
+            <dd className="mt-0.5 font-semibold">{role || 'Sin rol leído'}</dd>
+          </div>
+          <div>
+            <dt className="text-ink/60">Conexión</dt>
+            <dd className="mt-0.5 font-semibold text-pine-600">Supabase activo</dd>
+          </div>
+        </dl>
+        {!profile && (
+          <p className="mt-4 rounded-md bg-gold/10 px-3 py-2 text-sm">
+            No se encontró un perfil para esta cuenta. Si tu tabla de perfiles tiene otro nombre,
+            ajústalo en <code>src/config/app.js</code>.
+          </p>
+        )}
+      </section>
+    </div>
+  )
+}
+
+import { useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { isSupabaseConfigured } from '../lib/supabaseClient'
+import { APP_NAME } from '../config/app'
+import Icon from '../components/ui/Icon'
+
+function translateError(message = '') {
+  const m = message.toLowerCase()
+  if (m.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.'
+  if (m.includes('email not confirmed')) return 'Tu correo aún no está confirmado.'
+  if (m.includes('rate limit') || m.includes('too many'))
+    return 'Demasiados intentos. Espera unos minutos e intenta de nuevo.'
+  if (m.includes('failed to fetch') || m.includes('network'))
+    return 'No hay conexión con el servidor. Revisa tu internet.'
+  return 'No se pudo iniciar sesión. Intenta de nuevo.'
+}
+
+export default function Login() {
+  const { user, loading, signIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const from = location.state?.from?.pathname || '/'
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  if (!loading && user) return <Navigate to={from} replace />
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    const { error: authError } = await signIn(email.trim(), password)
+    setSubmitting(false)
+    if (authError) {
+      setError(translateError(authError.message))
+      return
+    }
+    navigate(from, { replace: true })
+  }
+
+  return (
+    <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
+      {/* Panel de marca */}
+      <section className="hidden flex-col justify-between bg-pine-800 p-12 text-pine-50 lg:flex">
+        <span className="font-display text-xl font-bold">{APP_NAME}</span>
+        <div>
+          <h1 className="max-w-md font-display text-4xl font-bold leading-tight">
+            Todo el trabajo de la organización, en un solo lugar.
+          </h1>
+          <p className="mt-4 max-w-sm text-pine-100">
+            Ingresa con tu cuenta institucional para continuar.
+          </p>
+        </div>
+        <span className="h-1 w-16 bg-gold" />
+      </section>
+
+      {/* Formulario */}
+      <section className="flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-sm">
+          <h2 className="font-display text-2xl font-bold text-pine-800">Iniciar sesión</h2>
+
+          {!isSupabaseConfigured && (
+            <div className="mt-6 rounded-md border border-gold bg-gold/10 p-4 text-sm">
+              Faltan las variables <code>VITE_SUPABASE_URL</code> y{' '}
+              <code>VITE_SUPABASE_ANON_KEY</code>. Agrégalas en Vercel (Settings → Environment
+              Variables) y vuelve a desplegar.
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">
+                Correo electrónico
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                className="input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nombre@institucion.org"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="password" className="mb-1.5 block text-sm font-semibold">
+                Contraseña
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  className="input pr-11"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-ink/50 hover:text-pine-700"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="btn-primary w-full"
+              disabled={submitting || !isSupabaseConfigured || !email || !password}
+            >
+              {submitting ? 'Ingresando…' : 'Ingresar'}
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import Spinner from '../components/ui/Spinner'
+
+export default function ProtectedRoute() {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Spinner label="Verificando sesión" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location }} />
+  }
+
+  return <Outlet />
+}
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { PROFILE_TABLE, PROFILE_ID_COLUMN } from '../config/app'
+
+const AuthContext = createContext(null)
+
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  // 1) Sesión: lectura inicial + cambios (login / logout / refresh)
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setLoading(false)
+      return
+    }
+    let active = true
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      setSession(data.session)
+      setLoading(false)
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+    })
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  // 2) Perfil: se carga aparte cuando cambia la usuaria
+  const userId = session?.user?.id
+  useEffect(() => {
+    if (!isSupabaseConfigured || !userId) {
+      setProfile(null)
+      return
+    }
+    let active = true
+    supabase
+      .from(PROFILE_TABLE)
+      .select('*')
+      .eq(PROFILE_ID_COLUMN, userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          console.warn('No se pudo leer el perfil:', error.message)
+          setProfile(null)
+        } else {
+          setProfile(data)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [userId])
+
+  const signIn = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    return { error }
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut()
+  }, [])
+
+  const value = useMemo(
+    () => ({ session, user: session?.user ?? null, profile, loading, signIn, signOut }),
+    [session, profile, loading, signIn, signOut]
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>')
+  return ctx
+}
