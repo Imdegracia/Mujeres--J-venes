@@ -4,21 +4,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#14262B',
+        // Texto principal: ciruela elegante
+        ink: '#3D293C',
+
+        // Nueva gama lavanda y ciruela
         pine: {
-          50: '#EEF4F3',
-          100: '#D9E7E5',
-          200: '#B3CFCB',
-          500: '#2F6B66',
-          600: '#255752',
-          700: '#1E4D4A',
-          800: '#173B39',
-          900: '#112B2A',
+          50: '#FAF5FC',
+          100: '#F2EAF7',
+          200: '#E9DFF1',
+          300: '#D9C8E6',
+          400: '#BFA5D2',
+          500: '#9875AC',
+          600: '#795A8F',
+          700: '#624675',
+          800: '#493457',
+          900: '#33243D',
         },
-        paper: '#F4F6F6',
-        line: '#D8E0E0',
-        gold: '#C9A227',
+
+        // Fondo cálido
+        paper: '#FFF8F2',
+
+        // Bordes delicados
+        line: '#E8D6D4',
+
+        // Rosa empolvado
+        gold: '#D7A1AE',
+
+        // Colores complementarios
+        blush: '#F3D6DC',
+        peach: '#F3B69C',
+        sage: '#A8B99A',
+        cream: '#FFFEFC',
       },
+
       fontFamily: {
         display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
