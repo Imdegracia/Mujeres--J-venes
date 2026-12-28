@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [roles, setRoles] = useState([])
 
   // 1) Sesión: lectura inicial + cambios (login / logout / refresh)
   useEffect(() => {
