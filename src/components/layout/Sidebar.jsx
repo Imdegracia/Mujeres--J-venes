@@ -16,23 +16,30 @@ export default function Sidebar({ open, onClose, onSignOut }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-pine-800 text-pine-50 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col
+        bg-[#E9DFF1] text-[#3D293C]
+        transition-transform lg:static lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Menú principal"
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-          <span className="font-display text-lg font-bold leading-tight">{APP_NAME}</span>
+        {/* Nombre del sistema */}
+        <div className="flex h-16 items-center justify-between border-b border-[#D9C8E6] px-5">
+          <span className="font-display text-lg font-bold leading-tight">
+            {APP_NAME}
+          </span>
+
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-pine-100 hover:bg-white/10 lg:hidden"
+            className="rounded p-1 text-[#3D293C] hover:bg-[#D9C8E6] lg:hidden"
             aria-label="Cerrar menú"
           >
             <Icon name="close" />
           </button>
         </div>
 
+        {/* Navegación */}
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -41,10 +48,11 @@ export default function Sidebar({ open, onClose, onSignOut }) {
               end={item.end}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] transition-colors ${
+                `flex items-center gap-3 rounded-md px-3 py-2.5
+                text-[15px] transition-colors ${
                   isActive
-                    ? 'bg-white/10 font-semibold text-white shadow-[inset_3px_0_0_#C9A227]'
-                    : 'text-pine-100 hover:bg-white/5'
+                    ? 'bg-[#D9C8E6] font-semibold text-[#3D293C] shadow-[inset_3px_0_0_#9875AC]'
+                    : 'text-[#3D293C] hover:bg-[#F2EAF7]'
                 }`
               }
             >
@@ -54,11 +62,14 @@ export default function Sidebar({ open, onClose, onSignOut }) {
           ))}
         </nav>
 
-        <div className="border-t border-white/10 p-3">
+        {/* Cerrar sesión */}
+        <div className="border-t border-[#D9C8E6] p-3">
           <button
             type="button"
             onClick={onSignOut}
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] text-pine-100 hover:bg-white/5"
+            className="flex w-full items-center gap-3 rounded-md
+            px-3 py-2.5 text-[15px] text-[#3D293C]
+            hover:bg-[#D9C8E6]"
           >
             <Icon name="logout" />
             Cerrar sesión
