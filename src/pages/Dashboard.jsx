@@ -1,6 +1,6 @@
 import { useAuth } from '../context/AuthContext'
 import StatCard from '../components/ui/StatCard'
-import { getDisplayName, getRoleLabel } from '../lib/userInfo'
+import { getDisplayName } from '../lib/userInfo'
 
 function greeting() {
   const h = new Date().getHours()
@@ -10,9 +10,12 @@ function greeting() {
 }
 
 export default function Dashboard() {
-  const { user, profile } = useAuth()
+  const { user, profile, roles } = useAuth()
   const name = getDisplayName(user, profile)
-  const role = getRoleLabel(profile)
+const role = roles
+  .map((r) => r.tipos_llamamiento?.nombre)
+  .filter(Boolean)
+  .join(', ')
   const today = new Date().toLocaleDateString('es', {
     weekday: 'long',
     day: 'numeric',
